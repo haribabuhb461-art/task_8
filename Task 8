@@ -1,0 +1,99 @@
+from abc import ABC, abstractmethod
+from functools import reduce
+
+class AbstractUser(ABC):
+    @abstractmethod
+    def get_details(self):
+        pass
+
+
+class User(AbstractUser):
+    def __init__(self, name, id):
+        self.name = name
+        self.id = id
+
+    def get_details(self):
+        return f"Name: {self.name}, ID: {self.id}"
+
+
+class Student(User):
+    def __init__(self, name, id, dept, fees):
+        super().__init__(name, id)
+        self.dept = dept
+        self.fees = fees
+
+    def get_details(self):
+        return f"{super().get_details()}, Dept: {self.dept}, Fees: {self.fees}"
+
+
+class Faculty(User):
+    def __init__(self, name, id, salary):
+        super().__init__(name, id)
+        self.salary = salary
+
+    def get_details(self):
+        return f"{super().get_details()}, Salary: {self.salary}"
+
+
+def process_data(data, func):
+    return list(map(func, data))
+
+
+
+students = [
+    Student("Prasanth", 101, "CSE", 50000),
+    Student("Arun", 102, "ECE", 60000),
+    Student("Kumar", 103, "IT", 45000)
+]
+
+faculty_list = [
+    Faculty("Ravi", 201, 25000),
+    Faculty("Suresh", 202, 35000),
+    Faculty("Mani", 203, 40000)
+]
+
+
+print("All Students:")
+process_data(students, lambda s: print(s.get_details()))
+
+print("\nAll Faculty:")
+process_data(faculty_list, lambda f: print(f.get_details()))
+
+
+
+students_sorted = sorted(students, key=lambda s: s.fees)
+faculty_sorted = sorted(faculty_list, key=lambda f: f.salary)
+
+print("\nStudents Sorted by Fees:")
+for s in students_sorted:
+    print(s.get_details())
+
+print("\nFaculty Sorted by Salary:")
+for f in faculty_sorted:
+    print(f.get_details())
+
+
+
+high_fee_students = list(filter(lambda s: s.fees > 50000, students))
+high_salary_faculty = list(filter(lambda f: f.salary > 30000, faculty_list))
+
+print("\nStudents with Fees > 50000:")
+for s in high_fee_students:
+    print(s.get_details())
+
+print("\nFaculty with Salary > 30000:")
+for f in high_salary_faculty:
+    print(f.get_details())
+
+
+
+total_fees = reduce(lambda acc, s: acc + s.fees, students, 0)
+total_salary = reduce(lambda acc, f: acc + f.salary, faculty_list, 0)
+
+print("\nTotal Fees Collected:", total_fees)
+print("Total Faculty Salary:", total_salary)
+
+
+
+student_names = process_data(students, lambda s: s.name)
+print("\nStudent Names:", student_names)
